@@ -1,0 +1,37 @@
+{
+  "name": "language-exchange-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "imports": { "#lib/*": "./src/lib/*.ts" },
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite dev --port 4189",
+    "build": "vite build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "tsx --test tests/unit/*.test.ts",
+    "test:api": "tsx --test tests/integration/*.test.ts",
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "@lucide/svelte": "1.90.0",
+    "@opentelemetry/api": "1.9.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@sveltejs/adapter-node": "6.0.7",
+    "@sveltejs/kit": "3.5.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}

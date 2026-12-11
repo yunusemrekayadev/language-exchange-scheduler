@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: exchange
+      POSTGRES_DB: exchange
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - exchange_db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U exchange -d exchange"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: postgres:17-alpine
+    environment:
+      PGHOST: db
+      PGUSER: exchange
+      PGDATABASE: exchange
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./database:/schema:ro
+    command: [psql, -v, ON_ERROR_STOP=1, -f, /schema/migrate.sql]
+    depends_on:
+      db: {condition: service_healthy}
+  app:
+    image: language-exchange-scheduler:local
+    build: .
+    environment:
+      PGHOST: db
+      PGUSER: exchange
+      PGDATABASE: exchange
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:4189}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "127.0.0.1:4189:3000"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  exchange_db:
